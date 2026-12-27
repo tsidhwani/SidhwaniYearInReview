@@ -1,4 +1,4 @@
-import { readFile } from "fs/promises";
+import { readdir, readFile } from "fs/promises";
 import path from "path";
 
 export type ContentBlock =
@@ -14,6 +14,18 @@ export type YearContent = {
 const PARAGRAPH_MARKER = /^<!--\s*(p\d+)\s*-->$/;
 const PHOTO_MARKER = /^<!--\s*photo:\s*(\S+)\s*-->$/;
 const LEADING_COMMENT = /^<!--[\s\S]*?-->\s*/;
+const YEAR_FILE = /^(\d{4})\.md$/;
+
+// Years come from whatever files exist in content/, newest first - adding a
+// year means adding a file, never new page code.
+export async function listYears(): Promise<string[]> {
+  const dir = path.join(process.cwd(), "content");
+  const entries = await readdir(dir);
+  return entries
+    .map((name) => name.match(YEAR_FILE)?.[1])
+    .filter((year): year is string => Boolean(year))
+    .sort((a, b) => Number(b) - Number(a));
+}
 
 // Parses the paragraph-ID and photo markers added on top of Sanjay's verbatim
 // text (see content/<year>.md). Never alters the prose itself.
