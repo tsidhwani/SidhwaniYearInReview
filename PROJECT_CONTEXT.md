@@ -193,23 +193,25 @@ Sanjay's Google Drive "Year in review" folder holds documents for every year 201
 
 | Year | Status |
 |---|---|
-| 2015, 2016, 2017, 2021, 2024, 2025, 2026 | Extracted into `content/<year>.md`. Clean, authentic, verified. |
+| 2015, 2016, 2017, 2021, 2022, 2024, 2025, 2026 | Extracted into `content/<year>.md`. Clean, authentic, verified. |
 | 2018 | Extracted into `content/2018.md`, reconstructed from a duplicate copy of its text embedded in the 2019-labeled file (see below) — verified word-for-word identical to the real `source-docs/2018/2018.pdf` except for PDF line-wrap hyphenation artifacts. |
-| 2019 | **Not usable as downloaded.** `source-docs/2019/2019.docx` ("The Sidhwanis in 2019.docx") has a genuine one-paragraph 2019 intro, then the entire rest of the document is 2018's letter verbatim (word-for-word identical to the real 2018 PDF). There is no real 2019 letter content available. Ask Sanjay if one exists anywhere, or if 2019 was simply never written. |
-| 2020 | **Not usable as downloaded.** `source-docs/2020/2020.docx` has a COVID intro paragraph and one genuine textbox (the New Year's Goa/Mumbai trip, return to Silverthorne) that look like real 2020 content, then the document switches wholesale into 2018's letter again (same duplicated text as the 2019 file, ending on 2018's actual closing paragraph). Only ~2 paragraphs of real 2020 content survive, nowhere near a full letter. Ask Sanjay for the real file. |
-| 2022, 2023 | Not yet downloaded — their `.docx` files are ~190MB and ~177MB, well past GitHub's 100MB file limit, almost certainly from full-resolution embedded photos. Need a plan (a lighter copy from Sanjay, or converting via Google Docs to shed the images) before pulling them in. |
+| 2019 | **No real letter exists.** `source-docs/2019/2019.docx` ("The Sidhwanis in 2019.docx") has a genuine one-paragraph 2019 intro, then the entire rest of the document is 2018's letter verbatim (word-for-word identical to the real 2018 PDF). Tapan confirmed (2026-12-28) there is nothing to recover here — 2019 just doesn't have a letter. |
+| 2020 | **Waiting on the real file.** `source-docs/2020/2020.docx` has a COVID intro paragraph and one genuine textbox (the New Year's Goa/Mumbai trip, return to Silverthorne) that look like real 2020 content, then the document switches wholesale into 2018's letter again (same duplicated text as the 2019 file, ending on 2018's actual closing paragraph). Only ~2 paragraphs of real 2020 content survive. Sanjay is getting Tapan the correct file (as of 2026-12-28). |
+| 2023 | Still blocked. Its `.docx` is ~177MB — past GitHub's 100MB limit *and* past the Drive connector's 10MB download cap, so it can't even be pulled locally right now. Tapan dropped a PDF version in Drive for 2022 (worked great, see below) but 2023 still only has the giant `.docx` in Drive as of 2026-12-28. Needs a lighter copy (a PDF export, same as 2022) from Sanjay. |
 
-Given 2019 and 2020 are compromised, Tapan has 10 of 12 years in hand; 2019, 2020, 2022, 2023 remain open.
+Tapan has 11 of 12 years in hand; only 2020 (file pending) and 2023 (needs a lighter export) remain open. 2019 is resolved as "doesn't exist."
 
 ### Warning: standard converters lose text
 
 Nearly half of the 2026 prose (719 of 1,512 words, excluding the title) sits inside Word text boxes. Pandoc silently drops all of it. Exporting to PDF with LibreOffice cuts off a long text box and loses the end of p09 and all of p10 to p14. Use `content/2026.md`, which was read from the document's XML.
 
-For the other years, Claude wrote a Python extractor (not checked into the repo, since it was a one-off tool, not app code) that walks `word/document.xml` in strict run order, handling DrawingML, VML, and `mc:AlternateContent` (descending only into `mc:Choice`, never `mc:Fallback`, to avoid double-counting). It was validated by reproducing `content/2026.md` byte-for-byte from the raw XML before being trusted on the other years. Photo rotation is read directly from the XML (`rot` attribute in 60,000ths of a degree for DrawingML; a `rotation:` token in the VML `style` string for legacy pictures) rather than eyeballed.
+For the docx years, Claude wrote a Python extractor (not checked into the repo, since it was a one-off tool, not app code) that walks `word/document.xml` in strict run order, handling DrawingML, VML, and `mc:AlternateContent` (descending only into `mc:Choice`, never `mc:Fallback`, to avoid double-counting). It was validated by reproducing `content/2026.md` byte-for-byte from the raw XML before being trusted on the other years. Photo rotation is read directly from the XML (`rot` attribute in 60,000ths of a degree for DrawingML; a `rotation:` token in the VML `style` string for legacy pictures) rather than eyeballed.
+
+2022 came from a PDF, which has no paragraph-level anchor metadata the way a `.docx` does — photo placement there is only accurate to the page, not the paragraph. Flagged in `content/2022.md`'s own header comment; worth a by-eye check against the PDF later, same as any text-box-heavy year.
 
 ### Photos
 
-- 2026 has 19 photos, at `word/media/` inside the .docx (rename it to .zip to open). Photo counts for the other extracted years: 2015 has 13, 2016 has 16, 2017 has 9, 2018 has 16 (borrowed from the 2019 file's media folder — see above), 2021 has 12, 2024 has 17, 2025 has 14. None of these have been pulled out of their `.docx`/media folders into actual image files yet — only the filename markers exist in `content/*.md` so far, rendered as placeholders by `components/photo-placeholder.tsx`.
+- 2026 has 19 photos, at `word/media/` inside the .docx (rename it to .zip to open). Photo counts for the other extracted years: 2015 has 13, 2016 has 16, 2017 has 9, 2018 has 16 (borrowed from the 2019 file's media folder — see above), 2021 has 12, 2022 has 18 (extracted from the PDF directly via `pypdf`, page-level placement only), 2024 has 17, 2025 has 14. None of these have been pulled out of their `.docx`/PDF/media folders into the app's actual photo pipeline yet — only filename markers exist in `content/*.md` so far, rendered as placeholders by `components/photo-placeholder.tsx`.
 - They are small, at most 725 px wide (true for 2026 — worth re-checking per year once real photos are wired up). Ask Sanjay for the originals.
 - 2026: eleven photos are stored sideways or upside down, and Word rotates them for display. Rotate the extracted files clockwise as listed:
 
@@ -228,13 +230,13 @@ Other years' rotation values are captured in the `content/<year>.md` extraction 
 - Possible typos, to fix only if he agrees: "MD program as Wayne State University" (p06 2026), "seems to widened" (p04 2026), "as received their favorite flavors" (p25 2026).
 - Who goes on the first approved list?
 - Can he share original photos and the older documents?
-- **Does a real 2019 or 2020 letter exist anywhere?** See section 10 — both downloaded files turned out to be accidental duplicates of 2018's content, not the real years.
-- **Can he share lighter copies of the 2022 and 2023 Word files?** The originals in Drive are 170-190MB, too large for GitHub.
+- **The real 2020 file** — Sanjay is getting this to Tapan (as of 2026-12-28); 2019 is confirmed to not exist as a letter.
+- **A lighter copy of the 2023 Word file**, PDF export like he already did for 2022 (worked well — see section 10). The current `.docx` is too large even to download.
 
 ## 12. Needed from Tapan
 
-- Whether a real 2019 and/or 2020 letter exists anywhere (see section 10)
-- Lighter copies of the 2022 and 2023 Word files (current ones are too large for GitHub)
+- The real 2020 file, once Sanjay sends it (section 10)
+- A lighter (PDF) copy of 2023 — same approach that worked for 2022
 - The Norway city, and photos from each stop abroad
 - Whether a Supabase project slot is free (2026 will use its own Supabase project; Top G already uses one)
 
