@@ -4,7 +4,7 @@ Last updated: December 28, 2026
 
 Read this before writing any code. It covers the goal, what has been decided, what is only proposed, and the content facts already worked out. Items marked "Decided" came from Tapan. Items marked "Proposed" are suggestions he has not signed off on, so ask before treating them as final.
 
-Companion files: `content/<year>.md` for 2015-2018 and 2021-2026 (8 years), each the full verbatim text with paragraph IDs and photo positions. See section 10 for why 2019, 2020, 2022, and 2023 aren't loaded yet.
+Companion files: `content/<year>.md` for 2015-2018 and 2021-2026 (11 years), each the full verbatim text with paragraph IDs and photo positions. See section 10 for why 2019 and 2020 aren't loaded.
 
 ## 1. Goal
 
@@ -193,13 +193,14 @@ Sanjay's Google Drive "Year in review" folder holds documents for every year 201
 
 | Year | Status |
 |---|---|
-| 2015, 2016, 2017, 2021, 2022, 2024, 2025, 2026 | Extracted into `content/<year>.md`. Clean, authentic, verified. |
+| 2015, 2016, 2017, 2021, 2022, 2023, 2024, 2025, 2026 | Extracted into `content/<year>.md`. Clean, authentic, verified. |
 | 2018 | Extracted into `content/2018.md`, reconstructed from a duplicate copy of its text embedded in the 2019-labeled file (see below) — verified word-for-word identical to the real `source-docs/2018/2018.pdf` except for PDF line-wrap hyphenation artifacts. |
 | 2019 | **No real letter exists.** `source-docs/2019/2019.docx` ("The Sidhwanis in 2019.docx") has a genuine one-paragraph 2019 intro, then the entire rest of the document is 2018's letter verbatim (word-for-word identical to the real 2018 PDF). Tapan confirmed (2026-12-28) there is nothing to recover here — 2019 just doesn't have a letter. |
 | 2020 | **Waiting on the real file.** `source-docs/2020/2020.docx` has a COVID intro paragraph and one genuine textbox (the New Year's Goa/Mumbai trip, return to Silverthorne) that look like real 2020 content, then the document switches wholesale into 2018's letter again (same duplicated text as the 2019 file, ending on 2018's actual closing paragraph). Only ~2 paragraphs of real 2020 content survive. Sanjay is getting Tapan the correct file (as of 2026-12-28). |
-| 2023 | Still blocked. Its `.docx` is ~177MB — past GitHub's 100MB limit *and* past the Drive connector's 10MB download cap, so it can't even be pulled locally right now. Tapan dropped a PDF version in Drive for 2022 (worked great, see below) but 2023 still only has the giant `.docx` in Drive as of 2026-12-28. Needs a lighter copy (a PDF export, same as 2022) from Sanjay. |
 
-Tapan has 11 of 12 years in hand; only 2020 (file pending) and 2023 (needs a lighter export) remain open. 2019 is resolved as "doesn't exist."
+Tapan has 11 of 12 years in hand; only 2020's correct file is still pending. 2019 is resolved as "doesn't exist."
+
+2023 came in as a 16.7MB "compressed" PDF export (`2023 Year In Review-compressed.pdf`), downloaded by Tapan to his own machine and read locally with `Read`/`pdfplumber`/`PyMuPDF` rather than through the Drive connector — worth knowing for next time: **the Drive connector's download cap is 10MB, tighter than GitHub's 100MB limit**, so a file under 100MB can still be undownloadable through Drive tools alone; a local path sidesteps it entirely. Separately, Drive's own `read_file_content` text extraction scrambled this PDF's paragraph order (the title and opening paragraph appeared mid-document); reading the PDF directly, page by page, gave the real order. Photos didn't turn up via `pypdf`'s or `PyMuPDF`'s normal per-page image detection either (likely due to the compression step) — they only appeared by scanning every object in the file directly (`doc.xref_get_key(xref, "Subtype") == "/Image"` in PyMuPDF) and then rendering each page to a PNG and reading it visually to match photos to paragraphs, rather than trusting any embedded position metadata.
 
 ### Warning: standard converters lose text
 
@@ -209,9 +210,11 @@ For the docx years, Claude wrote a Python extractor (not checked into the repo, 
 
 2022 came from a PDF, which has no paragraph-level anchor metadata the way a `.docx` does — photo placement there is only accurate to the page, not the paragraph. Flagged in `content/2022.md`'s own header comment; worth a by-eye check against the PDF later, same as any text-box-heavy year.
 
+2023 also came from a PDF (see section 10 for the download story) but got a closer-to-paragraph placement than 2022: each page was rendered to a PNG and read visually to match photos next to the paragraph they illustrate, rather than just grouping by page. The exact image file assigned to each slot is still a best guess, though (image1.jpeg isn't necessarily *the* photo of Shubhra and her dad) — the pairing of position-to-paragraph is solid, the specific filename-to-photo identity isn't confirmed.
+
 ### Photos
 
-- 2026 has 19 photos, at `word/media/` inside the .docx (rename it to .zip to open). Photo counts for the other extracted years: 2015 has 13, 2016 has 16, 2017 has 9, 2018 has 16 (borrowed from the 2019 file's media folder — see above), 2021 has 12, 2022 has 18 (extracted from the PDF directly via `pypdf`, page-level placement only), 2024 has 17, 2025 has 14. None of these have been pulled out of their `.docx`/PDF/media folders into the app's actual photo pipeline yet — only filename markers exist in `content/*.md` so far, rendered as placeholders by `components/photo-placeholder.tsx`.
+- 2026 has 19 photos, at `word/media/` inside the .docx (rename it to .zip to open). Photo counts for the other extracted years: 2015 has 13, 2016 has 16, 2017 has 9, 2018 has 16 (borrowed from the 2019 file's media folder — see above), 2021 has 12, 2022 has 18 (extracted from the PDF directly via `pypdf`, page-level placement only), 2023 has 10 (extracted from the PDF via PyMuPDF's raw object scan, placed by reading rendered pages), 2024 has 17, 2025 has 14. None of these have been pulled out of their `.docx`/PDF/media folders into the app's actual photo pipeline yet — only filename markers exist in `content/*.md` so far, rendered as placeholders by `components/photo-placeholder.tsx`.
 - They are small, at most 725 px wide (true for 2026 — worth re-checking per year once real photos are wired up). Ask Sanjay for the originals.
 - 2026: eleven photos are stored sideways or upside down, and Word rotates them for display. Rotate the extracted files clockwise as listed:
 
@@ -231,12 +234,10 @@ Other years' rotation values are captured in the `content/<year>.md` extraction 
 - Who goes on the first approved list?
 - Can he share original photos and the older documents?
 - **The real 2020 file** — Sanjay is getting this to Tapan (as of 2026-12-28); 2019 is confirmed to not exist as a letter.
-- **A lighter copy of the 2023 Word file**, PDF export like he already did for 2022 (worked well — see section 10). The current `.docx` is too large even to download.
 
 ## 12. Needed from Tapan
 
 - The real 2020 file, once Sanjay sends it (section 10)
-- A lighter (PDF) copy of 2023 — same approach that worked for 2022
 - The Norway city, and photos from each stop abroad
 - Whether a Supabase project slot is free (2026 will use its own Supabase project; Top G already uses one)
 
@@ -250,7 +251,7 @@ Resolved: no custom domain (Tapan decided against paying for one, 2026-12-27). L
 4. Show Sanjay and adjust. Do this before building login, on a local machine or a protected preview.
 5. Add login, access requests, the admin page and private photo storage.
 6. Set up the daily job, then test access while logged out, including direct photo URLs.
-7. Load older years, then add the people filter and themes. — **In progress:** 2015-2018 and 2021-2026 extracted into `content/*.md` (step 3 above still needs doing before step 4's Sanjay review makes sense for more than 2026). 2019/2020/2022/2023 blocked on Tapan (section 10, 12).
+7. Load older years, then add the people filter and themes. — **Nearly done:** 11 of 12 years extracted into `content/*.md` (step 3 above still needs doing before step 4's Sanjay review makes sense for more than 2026). Only 2020 remains, pending the correct file from Sanjay (section 10, 12). 2019 is confirmed to not exist.
 8. Invite people.
 
 The first version is done when an approved relative can log in on a phone, read all of 2026, explore the globe and switch years, and an unapproved visitor can see nothing except the login and request pages.
