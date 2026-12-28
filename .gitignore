@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# original Word/PDF letters and raw photos - some exceed GitHub's 100MB
+# file limit, and none of them need to live in git history; Google Drive
+# is the backup. Only the extracted content/*.md and resized web photos
+# get committed.
+/source-docs/
