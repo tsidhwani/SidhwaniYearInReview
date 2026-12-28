@@ -1,10 +1,10 @@
 # Sidhwani Year in Review: project context
 
-Last updated: December 27, 2026
+Last updated: December 28, 2026
 
 Read this before writing any code. It covers the goal, what has been decided, what is only proposed, and the content facts already worked out. Items marked "Decided" came from Tapan. Items marked "Proposed" are suggestions he has not signed off on, so ask before treating them as final.
 
-Companion file: `content/2026.md`, the full 2026 text with paragraph IDs and photo positions.
+Companion files: `content/<year>.md` for 2015-2018 and 2021-2026 (8 years), each the full verbatim text with paragraph IDs and photo positions. See section 10 for why 2019, 2020, 2022, and 2023 aren't loaded yet.
 
 ## 1. Goal
 
@@ -189,18 +189,29 @@ Ireland and Switzerland (p19) are mentions of earlier trips. Do not plot them fo
 
 ## 10. Source documents
 
-- 2026 is a Word file and the only year available so far. Tapan is gathering the older ones, probably PDFs.
-- He believes the first was 2020, which would make seven documents. This is unconfirmed.
+Sanjay's Google Drive "Year in review" folder holds documents for every year 2015 through 2026 (12 years). Tapan shared access and Claude pulled them directly via the Drive connector into `source-docs/<year>/` (gitignored — originals and raw photos never go into git; only `content/*.md` and resized web photos do). Status as of 2026-12-28:
+
+| Year | Status |
+|---|---|
+| 2015, 2016, 2017, 2021, 2024, 2025, 2026 | Extracted into `content/<year>.md`. Clean, authentic, verified. |
+| 2018 | Extracted into `content/2018.md`, reconstructed from a duplicate copy of its text embedded in the 2019-labeled file (see below) — verified word-for-word identical to the real `source-docs/2018/2018.pdf` except for PDF line-wrap hyphenation artifacts. |
+| 2019 | **Not usable as downloaded.** `source-docs/2019/2019.docx` ("The Sidhwanis in 2019.docx") has a genuine one-paragraph 2019 intro, then the entire rest of the document is 2018's letter verbatim (word-for-word identical to the real 2018 PDF). There is no real 2019 letter content available. Ask Sanjay if one exists anywhere, or if 2019 was simply never written. |
+| 2020 | **Not usable as downloaded.** `source-docs/2020/2020.docx` has a COVID intro paragraph and one genuine textbox (the New Year's Goa/Mumbai trip, return to Silverthorne) that look like real 2020 content, then the document switches wholesale into 2018's letter again (same duplicated text as the 2019 file, ending on 2018's actual closing paragraph). Only ~2 paragraphs of real 2020 content survive, nowhere near a full letter. Ask Sanjay for the real file. |
+| 2022, 2023 | Not yet downloaded — their `.docx` files are ~190MB and ~177MB, well past GitHub's 100MB file limit, almost certainly from full-resolution embedded photos. Need a plan (a lighter copy from Sanjay, or converting via Google Docs to shed the images) before pulling them in. |
+
+Given 2019 and 2020 are compromised, Tapan has 10 of 12 years in hand; 2019, 2020, 2022, 2023 remain open.
 
 ### Warning: standard converters lose text
 
-Nearly half of the 2026 prose (719 of 1,512 words, excluding the title) sits inside Word text boxes. Pandoc silently drops all of it. Exporting to PDF with LibreOffice cuts off a long text box and loses the end of p09 and all of p10 to p14. Use `content/2026.md`, which was read from the document's XML. For other years, compare the extracted text against the original by eye.
+Nearly half of the 2026 prose (719 of 1,512 words, excluding the title) sits inside Word text boxes. Pandoc silently drops all of it. Exporting to PDF with LibreOffice cuts off a long text box and loses the end of p09 and all of p10 to p14. Use `content/2026.md`, which was read from the document's XML.
+
+For the other years, Claude wrote a Python extractor (not checked into the repo, since it was a one-off tool, not app code) that walks `word/document.xml` in strict run order, handling DrawingML, VML, and `mc:AlternateContent` (descending only into `mc:Choice`, never `mc:Fallback`, to avoid double-counting). It was validated by reproducing `content/2026.md` byte-for-byte from the raw XML before being trusted on the other years. Photo rotation is read directly from the XML (`rot` attribute in 60,000ths of a degree for DrawingML; a `rotation:` token in the VML `style` string for legacy pictures) rather than eyeballed.
 
 ### Photos
 
-- 2026 has 19 photos, at `word/media/` inside the .docx (rename it to .zip to open).
-- They are small, at most 725 px wide. Ask Sanjay for the originals.
-- Eleven are stored sideways or upside down, and Word rotates them for display. Rotate the extracted files clockwise as listed:
+- 2026 has 19 photos, at `word/media/` inside the .docx (rename it to .zip to open). Photo counts for the other extracted years: 2015 has 13, 2016 has 16, 2017 has 9, 2018 has 16 (borrowed from the 2019 file's media folder — see above), 2021 has 12, 2024 has 17, 2025 has 14. None of these have been pulled out of their `.docx`/media folders into actual image files yet — only the filename markers exist in `content/*.md` so far, rendered as placeholders by `components/photo-placeholder.tsx`.
+- They are small, at most 725 px wide (true for 2026 — worth re-checking per year once real photos are wired up). Ask Sanjay for the originals.
+- 2026: eleven photos are stored sideways or upside down, and Word rotates them for display. Rotate the extracted files clockwise as listed:
 
 | Rotation | Files |
 |---|---|
@@ -208,31 +219,36 @@ Nearly half of the 2026 prose (719 of 1,512 words, excluding the title) sits ins
 | 180° | image10, image11, image14 |
 | None | image1, image2, image6, image7, image12, image15, image17, image18 |
 
+Other years' rotation values are captured in the `content/<year>.md` extraction notes but not yet reconciled into a table like this one — do that once the real photo pipeline is built.
+
 ## 11. Check with Sanjay
 
-- p18 describes his father's fall and surgery, and image12 shows him in a sling. Keep both out of anything shared until Sanjay decides whether they are for everyone, family only, or left off. The same question may apply to other sections.
+- p18 (2026) describes his father's fall and surgery, and image12 shows him in a sling. Keep both out of anything shared until Sanjay decides whether they are for everyone, family only, or left off. The same question may apply to other sections — worth a fresh pass now that 2015-2026 are mostly loaded (e.g. 2025's opening section covers his father-in-law's death, 2024 covers Shubhra's father's Alzheimer's).
 - Is he comfortable with friends who are named or pictured appearing on the site?
-- Possible typos, to fix only if he agrees: "MD program as Wayne State University" (p06), "seems to widened" (p04), "as received their favorite flavors" (p25).
+- Possible typos, to fix only if he agrees: "MD program as Wayne State University" (p06 2026), "seems to widened" (p04 2026), "as received their favorite flavors" (p25 2026).
 - Who goes on the first approved list?
 - Can he share original photos and the older documents?
+- **Does a real 2019 or 2020 letter exist anywhere?** See section 10 — both downloaded files turned out to be accidental duplicates of 2018's content, not the real years.
+- **Can he share lighter copies of the 2022 and 2023 Word files?** The originals in Drive are 170-190MB, too large for GitHub.
 
 ## 12. Needed from Tapan
 
-- Older year-in-review documents
+- Whether a real 2019 and/or 2020 letter exists anywhere (see section 10)
+- Lighter copies of the 2022 and 2023 Word files (current ones are too large for GitHub)
 - The Norway city, and photos from each stop abroad
-- How Top G sends its login codes (Supabase, Authentication, SMTP settings)
-- Whether a Supabase project slot is free
-- Whether to buy a domain
+- Whether a Supabase project slot is free (2026 will use its own Supabase project; Top G already uses one)
+
+Resolved: no custom domain (Tapan decided against paying for one, 2026-12-27). Login codes will use Supabase's own default email sender with an `approved_emails`-style allowlist table, the same shape as Top G Sportsbook — see [[reference-topg-sportsbook]] equivalent in memory, or just ask Tapan; no Resend/custom SMTP planned unless the default sender's rate limit proves too tight at real volume.
 
 ## 13. Build order
 
-1. Set up the private repo with this file, `content/2026.md` and the source documents.
-2. Build the 2026 reading page and year switcher locally. Use clearly marked placeholders for other years.
-3. Add the globe and tappable places.
+1. Set up the private repo with this file, `content/2026.md` and the source documents. — **Done.**
+2. Build the 2026 reading page and year switcher locally. Use clearly marked placeholders for other years. — **Done** (`app/[year]/page.tsx`, `components/year-switcher.tsx`, photo placeholders).
+3. Add the globe and tappable places. — **Not started.** Needs a d3-geo vs. react-globe.gl decision from Tapan first.
 4. Show Sanjay and adjust. Do this before building login, on a local machine or a protected preview.
 5. Add login, access requests, the admin page and private photo storage.
 6. Set up the daily job, then test access while logged out, including direct photo URLs.
-7. Load older years, then add the people filter and themes.
+7. Load older years, then add the people filter and themes. — **In progress:** 2015-2018 and 2021-2026 extracted into `content/*.md` (step 3 above still needs doing before step 4's Sanjay review makes sense for more than 2026). 2019/2020/2022/2023 blocked on Tapan (section 10, 12).
 8. Invite people.
 
 The first version is done when an approved relative can log in on a phone, read all of 2026, explore the globe and switch years, and an unapproved visitor can see nothing except the login and request pages.
